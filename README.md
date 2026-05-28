@@ -7,6 +7,8 @@
 [![CI](https://github.com/autosergach/archkit/actions/workflows/ci.yml/badge.svg)](https://github.com/autosergach/archkit/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/@autosergach/archkit.svg)](LICENSE)
 
+![archkit demo](docs/demo.svg)
+
 ## Quick start
 
 ```bash
