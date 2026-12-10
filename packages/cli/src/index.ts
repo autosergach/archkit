@@ -13,13 +13,12 @@ async function main(): Promise<void> {
   const parsed = parseArgs(process.argv);
 
   if (parsed.command !== 'create') {
-    process.exit(0);
+    return;
   }
 
   const answers = await collectAnswers({
     projectName: parsed.projectName,
     packageName: parsed.flags.packageName,
-    install: parsed.flags.install,
   });
 
   const outDir = path.resolve(parsed.flags.out ?? '.');
@@ -31,7 +30,6 @@ async function main(): Promise<void> {
       packageName: answers.packageName,
       outDir,
       dryRun: parsed.flags.dryRun === true,
-      install: answers.install,
     },
     {
       fs: new NodeFileSystemAdapter(),

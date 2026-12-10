@@ -5,22 +5,26 @@
 archkit is a TypeScript monorepo with two packages:
 
 - **`archkit-core`** (private) — domain logic. Pure TS, no Node-specific APIs except `node:path` for path normalization. Side effects abstracted behind `FileSystemPort`.
-- **`archkit`** (public, published to npm) — CLI binary. Provides `NodeFileSystem` adapter, arg parsing via `cac`, interactive prompts via `@inquirer/prompts`, and the `runCreate` use case.
+- **`@autosergach/archkit`** (public, published to npm) — CLI binary. Provides `NodeFileSystemAdapter`, arg parsing via `cac`, an optional project name prompt via `@inquirer/prompts`, and the `runCreate` use case.
 
 ## Build
 
-`tsup` bundles `archkit-core` into `archkit/dist/index.js` via `noExternal: ['archkit-core']`. Final npm package ships a single self-contained JS file plus types.
+`tsup` bundles `archkit-core` into `packages/cli/dist/index.js` via `noExternal: ['archkit-core']`. The CLI version comes from its package manifest. The npm archive ships the bundled entry point, type declarations and templates. npm installs the external CLI dependencies.
 
 ## Templates
 
 Lives in `templates/<template-name>/`. Files with `.tmpl` suffix are rendered with `{{var}}` substitution. Files without `.tmpl` are copied as-is.
 
-For v0.1.0: only `library-clean` template (TypeScript library with Clean Architecture + example `createUser` use case).
+The `library-clean` template contains a TypeScript library and the `createUser` example. The source file `.gitignore.tmpl` keeps npm from dropping the ignore file during packing. Rendering removes the suffix.
+
+## Destination handling
+
+The planner rejects an occupied destination using a check that includes dangling symlinks. A dry run ends after planning and rendering. During execution, the first action creates any missing parents and then claims the project directory with a non-recursive mkdir. If two processes plan the same destination, only the winner continues to copy files. An interrupted write may leave a partial project. Inspect it before using a new destination.
 
 ## Testing
 
-- **Unit:** in `packages/*/tests/`, run with `pnpm test`. Core uses `InMemoryFileSystem` — no real disk I/O, completes in <1s.
-- **E2E:** in `tests/e2e/`, run with `pnpm test:e2e`. Generates a real project in `os.tmpdir()`, runs `pnpm install && pnpm test` on it.
+- Run `pnpm test` for the unit tests in `packages/*/tests/`. They include a deterministic race between planning and execution using `InMemoryFileSystemAdapter`.
+- Build with `pnpm build`, then run `pnpm test:e2e`. The suite packs the CLI, installs it outside the workspace and invokes the executable with closed stdin. It verifies destination conflicts and concurrent creates, then installs, tests, type-checks, builds, lints and imports the generated library.
 
 CI runs unit and e2e as separate parallel jobs.
 

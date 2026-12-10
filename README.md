@@ -1,15 +1,15 @@
 # archkit
 
-> Clean Architecture project generator for TypeScript. Scaffold libraries (v0.1) and full-stack apps (v0.2+) with sensible defaults, working tests, and AI-friendly structure.
+> Generate a TypeScript library with domain types, application logic, ports and a tested example of rejecting duplicate registrations.
 
 [![npm](https://img.shields.io/npm/v/@autosergach/archkit.svg)](https://www.npmjs.com/package/@autosergach/archkit)
 [![npm downloads](https://img.shields.io/npm/dm/@autosergach/archkit.svg)](https://www.npmjs.com/package/@autosergach/archkit)
 [![CI](https://github.com/autosergach/archkit/actions/workflows/ci.yml/badge.svg)](https://github.com/autosergach/archkit/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/@autosergach/archkit.svg)](LICENSE)
 
-![archkit demo](docs/demo.svg)
-
 ## Quick start
+
+Use Node.js 20 or newer and pnpm. Choose a **new directory** for your library.
 
 ```bash
 npx @autosergach/archkit create my-lib
@@ -18,11 +18,11 @@ pnpm install
 pnpm test
 ```
 
-> **Tip:** install once globally for the short `archkit` command everywhere:
-> ```bash
-> npm install -g @autosergach/archkit
-> archkit create my-lib
-> ```
+With a project name supplied, the CLI runs without questions. It prints the next steps and leaves dependency installation to you. Run `archkit create` without a name in a terminal to enter one interactively. In scripts, always pass the name.
+
+If the destination already exists (even an empty folder, a file or a symlink), the CLI stops with a nonzero exit code. Choose a different name or parent directory. A preview checks the same destination and writes nothing.
+
+For a short command, install the CLI with `npm install -g @autosergach/archkit`. The examples below use the `archkit` executable.
 
 You get a TypeScript library with:
 
@@ -49,7 +49,7 @@ my-lib/
 └── eslint.config.js
 ```
 
-Run `pnpm test` immediately after scaffolding — all tests pass:
+After installing dependencies, run `pnpm test` to check the example.
 
 ```
  ✓ tests/create-user.test.ts (5)
@@ -61,51 +61,50 @@ Run `pnpm test` immediately after scaffolding — all tests pass:
 ## Commands
 
 ```bash
-archkit create [project-name]      # scaffold a new project
+archkit create                     # ask for a project name in a terminal
 archkit create my-lib --dry-run    # preview without writing files
 archkit create my-lib --out ./libs # custom output directory
+archkit create MyLib --package-name @team/my-lib
 archkit --help
 archkit --version
 ```
 
 ### Options
 
-| Flag                    | Default                     | Description                                 |
-| ----------------------- | --------------------------- | ------------------------------------------- |
-| `--out <dir>`           | `.`                         | Where to create the project directory       |
-| `--package-name <name>` | (project name, kebab-cased) | npm `name` field                            |
-| `--skip-install`        | —                           | Skip the "run pnpm install?" prompt         |
-| `--dry-run`             | —                           | Print planned actions without writing files |
+| Flag                    | Default                     | Description                                        |
+| ----------------------- | --------------------------- | -------------------------------------------------- |
+| `--out <dir>`           | `.`                         | Where to create the project directory              |
+| `--package-name <name>` | (project name, kebab-cased) | npm `name` field                                   |
+| `--skip-install`        | —                           | Compatibility flag. Installation is always manual. |
+| `--dry-run`             | —                           | Print planned actions without writing files        |
 
-## Why archkit
+## What's new in 0.1.2
 
-Most TypeScript scaffolders give you an empty `src/index.ts` and call it a day. archkit gives you:
-
-- **A layered structure** you can extend without rewriting from scratch
-- **A working example** (`createUser` use case + `UserRepository` port + `InMemoryUserRepository`) so the architecture is immediately tangible
-- **Modern tooling only**: ESM, strict TS 5.7+, vitest 3, eslint 9 flat config — no legacy CJS, no `.eslintrc.cjs`
-- **AI-friendly** by design — v0.2 adds `--ai-ready` flag to autogenerate `CLAUDE.md`, `.claude/settings.json`, and `agents.md`
+- Repeated or concurrent creates cannot reuse an existing project directory.
+- `--version` and help show the package version. Invalid arguments report an error and exit with a nonzero status.
+- Creating a project with an explicit name works with stdin closed. For example, `archkit create MyLib` creates `MyLib/` with the npm name `my-lib`.
+- The published template includes a `.gitignore` and declares its ESLint globals dependency.
 
 ## Roadmap
 
-- ✅ v0.1 — `library-clean` template, `archkit create` command, `--dry-run`
-- 🚧 v0.2 — NestJS + React fullstack template, `--ai-ready` flag (autogen `CLAUDE.md`, `.claude/settings.json`, `agents.md`)
-- 🚧 v0.3 — Plugin system for custom templates
+The next experiment is adding a use case, test and export to an existing library. A NestJS + React template, agent instructions and plugins are under consideration. The current CLI supports `create` with the `library-clean` template.
 
 ## Contributing
 
 Feedback and PRs welcome — open a [Discussion](https://github.com/autosergach/archkit/discussions) or an Issue.
 
-See [`docs/architecture.md`](docs/architecture.md) for how archkit itself is structured.
+See [`docs/architecture.md`](https://github.com/autosergach/archkit/blob/main/docs/architecture.md) for how archkit itself is structured.
 
 ```bash
 git clone https://github.com/autosergach/archkit.git
 cd archkit
 pnpm install
-pnpm -r build
-pnpm -r test
+pnpm build
+pnpm test
 pnpm test:e2e
 ```
+
+The end-to-end tests install a packed CLI and the generated library's dependencies in temporary directories. They require registry access.
 
 ## License
 

@@ -24,17 +24,26 @@ export class NodeFileSystemAdapter implements FileSystemPort {
 
   async exists(filePath: string): Promise<boolean> {
     try {
-      await fsPromises.stat(filePath);
+      // A dangling symlink is an occupied destination too.
+      await fsPromises.lstat(filePath);
       return true;
-    } catch {
-      return false;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return false;
+      throw wrapFsError(`Failed to inspect path: ${filePath}`, err);
     }
   }
 
   async mkdir(dirPath: string, options?: MkdirOptions): Promise<void> {
     try {
-      await fsPromises.mkdir(dirPath, { recursive: options?.recursive ?? false });
+      if (options?.exclusive && options.recursive) {
+        await fsPromises.mkdir(path.dirname(dirPath), { recursive: true });
+      }
+      // Only one competing create can claim the final directory.
+      await fsPromises.mkdir(dirPath, { recursive: !options?.exclusive && !!options?.recursive });
     } catch (err) {
+      if (options?.exclusive && (err as NodeJS.ErrnoException).code === 'EEXIST') {
+        throw new FsError(`Destination already exists: ${dirPath}. Choose a new directory.`);
+      }
       throw wrapFsError(`Failed to create directory: ${dirPath}`, err);
     }
   }

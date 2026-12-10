@@ -35,6 +35,9 @@ export class InMemoryFileSystemAdapter implements FileSystemPort {
   async mkdir(dirPath: string, options?: MkdirOptions): Promise<void> {
     const normalized = this.normalizePath(dirPath);
     if (this.entries.has(normalized)) {
+      if (options?.exclusive) {
+        throw new FsError(`Destination already exists: ${dirPath}. Choose a new directory.`);
+      }
       const existing = this.entries.get(normalized);
       if (existing?.type !== 'dir') {
         throw new FsError(`Path exists and is not a directory: ${dirPath}`);

@@ -12,7 +12,6 @@ export type RunCreateOptions = {
   packageName: string;
   outDir: string;
   dryRun: boolean;
-  install: boolean;
 };
 
 export type RunCreateDeps = {
@@ -65,10 +64,8 @@ export async function runCreate(
   log(`✓ Created ${options.projectName} at ${projectRoot}`);
   log('');
   log('Next steps:');
-  log(`  cd ${projectRoot}`);
-  if (options.install) {
-    log('  pnpm install');
-  }
+  log(`  cd '${projectRoot.replaceAll("'", "'\\''")}'`);
+  log('  pnpm install');
   log('  pnpm test');
 
   return { applied: true, projectRoot, actionCount: renderedPlan.actions.length };

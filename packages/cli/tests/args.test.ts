@@ -8,7 +8,6 @@ describe('parseArgs', () => {
     expect(result.command).toBe('create');
     expect(result.projectName).toBe('my-lib');
     expect(result.flags.dryRun).toBeFalsy();
-    expect(result.flags.install).toBeUndefined();
   });
 
   it('parses --out flag', () => {
@@ -28,7 +27,21 @@ describe('parseArgs', () => {
 
   it('parses --skip-install flag as install: false', () => {
     const result = parseArgs(['node', 'archkit', 'create', 'lib', '--skip-install']);
-    expect(result.flags.install).toBe(false);
+    expect(result.command).toBe('create');
+    expect(result.projectName).toBe('lib');
+  });
+
+  it.each([
+    ['craete', 'demo'],
+    ['create', 'demo', '--bad-flag'],
+    ['create', 'demo', '--dry-run', '--dry-run'],
+    ['create', 'demo', '--dry-run=false'],
+    ['create', 'demo', '--package-name'],
+    ['create', 'demo', '--out'],
+    ['create', 'first', 'second'],
+    ['--unknown'],
+  ])('rejects invalid arguments %s', (...args) => {
+    expect(() => parseArgs(['node', 'archkit', ...args])).toThrow();
   });
 
   it('returns help command when --help is passed', () => {

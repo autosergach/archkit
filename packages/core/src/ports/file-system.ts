@@ -5,6 +5,8 @@ export type FileSystemStat = {
 
 export type MkdirOptions = {
   recursive?: boolean;
+  /** Fail if the final path exists, even when parents are created recursively. */
+  exclusive?: boolean;
 };
 
 export interface FileSystemPort {

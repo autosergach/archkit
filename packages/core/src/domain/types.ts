@@ -1,5 +1,5 @@
 export type PlanAction =
-  | { type: 'mkdir'; path: string; description: string }
+  | { type: 'mkdir'; path: string; description: string; exclusive?: boolean }
   | { type: 'writeFile'; path: string; content: string; description: string }
   | { type: 'copyFile'; from: string; to: string; description: string };
 

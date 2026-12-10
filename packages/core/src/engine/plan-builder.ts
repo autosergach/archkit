@@ -33,12 +33,18 @@ export async function buildInitPlan({
   }
 
   const projectRoot = joinPath(options.outDir, options.projectName);
+  if (await fs.exists(projectRoot)) {
+    throw new ValidationError(
+      `Destination already exists: ${projectRoot}. Choose a new directory.`,
+    );
+  }
   const templateEntries = await collectTemplateEntries(fs, normalizedTemplateDir, '');
 
   const actions: PlanAction[] = [
     {
       type: 'mkdir',
       path: projectRoot,
+      exclusive: true,
       description: `Create project directory ${projectRoot}`,
     },
   ];

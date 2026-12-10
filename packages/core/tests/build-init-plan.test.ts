@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { InMemoryFileSystemAdapter, ValidationError, buildInitPlan } from '../src/index.js';
+import {
+  InMemoryFileSystemAdapter,
+  ValidationError,
+  buildInitPlan,
+  executePlan,
+} from '../src/index.js';
 
 async function makeFsWithTemplate(): Promise<InMemoryFileSystemAdapter> {
   const fs = new InMemoryFileSystemAdapter();
@@ -13,6 +18,20 @@ async function makeFsWithTemplate(): Promise<InMemoryFileSystemAdapter> {
 }
 
 describe('buildInitPlan', () => {
+  it('rejects a target created between planning and execution', async () => {
+    const fs = await makeFsWithTemplate();
+    const plan = await buildInitPlan({
+      options: { projectName: 'demo', packageName: 'demo', template: 'lib', outDir: '/x/y' },
+      templateDir: '/templates/lib',
+      fs,
+    });
+    await fs.mkdir('/x/y/demo', { recursive: true });
+    await fs.writeFile('/x/y/demo/tsconfig.json', 'preserve');
+    await expect(executePlan(plan, fs)).rejects.toThrow(/already exists/);
+    await expect(fs.readFile('/x/y/demo/tsconfig.json')).resolves.toBe('preserve');
+    await expect(fs.list('/x/y/demo')).resolves.toEqual(['tsconfig.json']);
+  });
+
   it('builds plan with mkdir + copyFile actions for each template entry', async () => {
     const fs = await makeFsWithTemplate();
     const plan = await buildInitPlan({
@@ -30,6 +49,7 @@ describe('buildInitPlan', () => {
     expect(plan.actions[0]).toEqual({
       type: 'mkdir',
       path: '/out/my-lib',
+      exclusive: true,
       description: expect.any(String),
     });
     const types = plan.actions.map((a) => a.type);
